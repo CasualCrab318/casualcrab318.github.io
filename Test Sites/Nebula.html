@@ -1,135 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dynamic Code Block with Input</title>
-    <style>
-        .wrapper {
-            max-width: 600px;
-            margin: 20px auto;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-        }
-        .input-group {
-            margin-bottom: 15px;
-        }
-        .input-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 600;
-            color: #24292f;
-        }
-        .text-input {
-            width: 100%;
-            padding: 8px 12px;
-            font-size: 14px;
-            border: 1px solid #d0d7de;
-            border-radius: 6px;
-            box-sizing: border-box;
-        }
-        .text-input:focus {
-            outline: none;
-            border-color: #0969da;
-            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.3);
-        }
-        .code-container {
-            position: relative;
-            background-color: #0d1117;
-            border: 1px solid #30363d;
-            border-radius: 6px;
-            padding: 16px;
-            font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
-        }
-        pre {
-            margin: 0;
-            overflow-x: auto;
-        }
-        code {
-            color: #c9d1d9;
-            white-space: pre;
-        }
-        /* Highlight the dynamic user input within the code */
-        .dynamic-placeholder {
-            color: #ff7b72; 
-            font-weight: bold;
-        }
-        .copy-btn {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background-color: #21262d;
-            color: #c9d1d9;
-            border: 1px solid #30363d;
-            border-radius: 4px;
-            padding: 5px 10px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .copy-btn:hover {
-            background-color: #30363d;
-            border-color: #8b949e;
-        }
-        .copy-btn.copied {
-            background-color: #238636;
-            color: white;
-            border-color: #2ea44f;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <style>
+    .code-wrapper {
+      margin-bottom: 20px;
+      font-family: sans-serif;
+      max-width: 600px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #2d2d2d;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px 6px 0 0;
+      font-size: 14px;
+    }
+
+    .copy-btn {
+      background: #4caf50;
+      color: white;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .copy-btn:hover {
+      background: #45a049;
+    }
+
+    /* Styling for both Input (textarea) and Output (pre) */
+    .code-box {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 12px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 14px;
+      border: none;
+      border-radius: 0 0 6px 6px;
+      overflow-x: auto;
+    }
+
+    textarea.code-box {
+      resize: vertical;
+      min-height: 80px;
+    }
+  </style>
 </head>
 <body>
 
-<div class="wrapper">
-    <!-- Input Field -->
-    <div class="input-group">
-        <label for="userNameInput">Enter your name:</label>
-        <input type="text" id="userNameInput" class="text-input" placeholder="World" oninput="updateCode()">
+  <!-- INPUT CODE BLOCK (Editable) -->
+  <div class="code-wrapper">
+    <div class="header">
+      <span>Input Code</span>
+      <button class="copy-btn" onclick="copyCode('input-code', this)">Copy</button>
     </div>
+    <textarea id="input-code" class="code-box" spellcheck="false">const greeting = "Hello, World!";
+console.log(greeting);</textarea>
+  </div>
 
-    <!-- Code Block Container -->
-    <div class="code-container">
-        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-        <pre><code id="codeBlock">const express = require('express')
-const app = express()
-
-app.get('/', (req, res) => {
-  res.send('Hello <span id="codeOutput" class="dynamic-placeholder">World</span>!')
-})</code></pre>
+  <!-- OUTPUT CODE BLOCK (Read-only) -->
+  <div class="code-wrapper">
+    <div class="header">
+      <span>Output</span>
+      <button class="copy-btn" onclick="copyCode('output-code', this)">Copy</button>
     </div>
-</div>
+    <pre class="code-box"><code id="output-code">Hello, World!</code></pre>
+  </div>
 
-<script>
-function updateCode() {
-    // Get the value from the user input field
-    const inputValue = document.getElementById("userNameInput").value;
-    const outputSpan = document.getElementById("codeOutput");
+  <script>
+    function copyCode(elementId, button) {
+      const element = document.getElementById(elementId);
+      
+      // Use .value for <textarea>/<input>, and .innerText for <pre>/<code>
+      const textToCopy = element.value !== undefined ? element.value : element.innerText;
 
-    // Update the text within the code block. Fallback to "World" if empty.
-    if (inputValue.trim() === "") {
-        outputSpan.innerText = "World";
-    } else {
-        outputSpan.innerText = inputValue;
-    }
-}
-
-function copyCode(button) {
-    // innerText reads the clean textual layout of the code container (ignoring the span tags)
-    const codeText = document.getElementById("codeBlock").innerText;
-
-    navigator.clipboard.writeText(codeText).then(() => {
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        // Visual feedback
+        const originalText = button.innerText;
         button.innerText = "Copied!";
-        button.classList.add("copied");
-
+        button.style.background = "#2196F3";
+        
         setTimeout(() => {
-            button.innerText = "Copy";
-            button.classList.remove("copied");
+          button.innerText = originalText;
+          button.style.background = "#4caf50";
         }, 2000);
-    }).catch(err => {
+      }).catch(err => {
         console.error("Failed to copy text: ", err);
-    });
-}
-</script>
+      });
+    }
+  </script>
 
 </body>
 </html>
-
