@@ -3,10 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <style>
-    .code-wrapper {
-      margin-bottom: 20px;
+    body {
       font-family: sans-serif;
       max-width: 600px;
+      margin: 20px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .input-group input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
     }
 
     .header {
@@ -34,57 +53,70 @@
       background: #45a049;
     }
 
-    /* Styling for both Input (textarea) and Output (pre) */
     .code-box {
-      width: 100%;
-      box-sizing: border-box;
+      width: px;
       margin: 0;
-      padding: 12px;
+      padding: 14px;
       background: #1e1e1e;
       color: #d4d4d4;
       font-family: 'Courier New', Courier, monospace;
       font-size: 14px;
-      border: none;
       border-radius: 0 0 6px 6px;
       overflow-x: auto;
     }
 
-    textarea.code-box {
-      resize: vertical;
-      min-height: 80px;
+    /* Optional highlight for the dynamic spot */
+    .dynamic-slot {
+      color: #9cdcfe;
+      font-weight: bold;
     }
   </style>
 </head>
 <body>
 
-  <!-- INPUT CODE BLOCK (Editable) -->
-  <div class="code-wrapper">
-    <div class="header">
-      <span>Input Code</span>
-      <button class="copy-btn" onclick="copyCode('input-code', this)">Copy</button>
-    </div>
-    <textarea id="input-code" class="code-box" spellcheck="false">const greeting = "Hello, World!";
-console.log(greeting);</textarea>
+  <!-- 1. USER INPUT -->
+  <div class="input-group">
+    <label for="user-input">Enter API Key or Name:</label>
+    <input type="text" id="user-input" placeholder="e.g., my_secret_key_123" autocomplete="off">
   </div>
 
-  <!-- OUTPUT CODE BLOCK (Read-only) -->
+  <!-- 2. DYNAMIC OUTPUT CODE BLOCK -->
   <div class="code-wrapper">
     <div class="header">
-      <span>Output</span>
+      <span>Generated Code</span>
       <button class="copy-btn" onclick="copyCode('output-code', this)">Copy</button>
     </div>
-    <pre class="code-box"><code id="output-code">Hello, World!</code></pre>
+    <pre class="code-box"><code id="output-code">
+  <iframe src="https://www.youtube.com/embed/"<span id="code-placeholder" class="dynamic-slot">YOUR_KEY_HERE</span>""
+            frameborder="0" 
+            marginheight="0" 
+            marginwidth="0" 
+            width="100%" 
+            height="100%" 
+            scrolling="auto"
+            allow="autoplay"
+            allowfullscreen>
+};
+
+initializeApp(config);</code></pre>
   </div>
 
   <script>
-    function copyCode(elementId, button) {
-      const element = document.getElementById(elementId);
-      
-      // Use .value for <textarea>/<input>, and .innerText for <pre>/<code>
-      const textToCopy = element.value !== undefined ? element.value : element.innerText;
+    const userInput = document.getElementById('user-input');
+    const codePlaceholder = document.getElementById('code-placeholder');
+    const defaultText = "YOUR_KEY_HERE";
 
-      navigator.clipboard.writeText(textToCopy).then(() => {
-        // Visual feedback
+    // Update the specific spot in the code block as the user types
+    userInput.addEventListener('input', function() {
+      // Using .textContent safely escapes HTML characters so user input won't break your code block
+      codePlaceholder.textContent = userInput.value.trim() || defaultText;
+    });
+
+    // Copy the entire generated code block
+    function copyCode(elementId, button) {
+      const codeText = document.getElementById(elementId).innerText;
+
+      navigator.clipboard.writeText(codeText).then(() => {
         const originalText = button.innerText;
         button.innerText = "Copied!";
         button.style.background = "#2196F3";
@@ -93,11 +125,10 @@ console.log(greeting);</textarea>
           button.innerText = originalText;
           button.style.background = "#4caf50";
         }, 2000);
-      }).catch(err => {
-        console.error("Failed to copy text: ", err);
       });
     }
   </script>
 
 </body>
 </html>
+
